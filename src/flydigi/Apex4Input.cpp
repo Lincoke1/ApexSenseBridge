@@ -123,6 +123,17 @@ decodeApex4InputReport(std::span<const std::uint8_t> report,
     if (secondary & 0x40) buttons |= platform::xinputButton::kLeftThumb;
     if (secondary & 0x80) buttons |= platform::xinputButton::kRightThumb;
 
+    // APEX 4 in DInput mode: the firmware does not fold the Space Station
+    // rear-button remap into the standard button bytes above. M1-M4 are
+    // emitted as raw bits in report[7] instead (see issue #109):
+    //   0x04 -> M1, 0x08 -> M2, 0x10 -> M3, 0x20 -> M4
+    // Mapping: M1 -> L3, M2 -> R3, M3 -> RB, M4 -> LB.
+    const auto rear = report[7];
+    if (rear & 0x04) buttons |= platform::xinputButton::kLeftThumb;
+    if (rear & 0x08) buttons |= platform::xinputButton::kRightThumb;
+    if (rear & 0x10) buttons |= platform::xinputButton::kRightShoulder;
+    if (rear & 0x20) buttons |= platform::xinputButton::kLeftShoulder;
+
     platform::mapXInputButtons(buttons, state.l2, state.r2, state);
     if (report[8] & 0x08) state.buttons |= dualsense::button::kPs;
     decodeMotion(report, state);
