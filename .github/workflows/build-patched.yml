@@ -1,0 +1,21 @@
+name: Build patched engine
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure and build engine
+        shell: powershell
+        run: ./scripts/build-windows.ps1
+
+      - name: Upload engine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexSenseBridge-patched
+          path: build-win/Release/ApexSenseBridge.exe
