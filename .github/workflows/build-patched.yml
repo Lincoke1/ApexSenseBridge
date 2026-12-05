@@ -3,6 +3,9 @@ name: Build patched engine
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-2022
@@ -14,8 +17,10 @@ jobs:
         shell: powershell
         run: ./scripts/build-windows.ps1
 
-      - name: Upload engine artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ApexSenseBridge-patched
-          path: build-win/Release/ApexSenseBridge.exe
+      - name: Publish engine as release asset
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "patched-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+          gh release create $tag "build-win/Release/ApexSenseBridge.exe" --title "patched engine" --notes "APEX 4 rear buttons M1-M4 decoded from report[7]"
